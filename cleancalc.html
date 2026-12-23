@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Калькулятор стоимости уборки квартиры</title>
+  <style>
+    /* ================================
+       ПЕРЕМЕННЫЕ ТЕМЫ (легко менять)
+       ================================ */
+    :root {
+      --bg: #f3f7f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8fbfb;
+      --text: #112226;
+      --text-secondary: #586e74;
+      --text-muted: #7c9196;
+      --border: #e3ecef;
+      --border-strong: #c8dade;
+
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #ecfdf9;
+      --accent-soft-border: #86e3d5;
+      --accent-glow: rgba(13, 148, 136, 0.16);
+
+      --telegram: #229ed9;
+      --telegram-hover: #1b8cc2;
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-card: 0 6px 24px rgba(17, 34, 38, 0.045), 0 1px 2px rgba(17, 34, 38, 0.03);
+      --shadow-bar: 0 -8px 28px rgba(17, 34, 38, 0.09);
+
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at top left, rgba(13, 148, 136, 0.07), transparent 42%),
+        radial-gradient(circle at top right, rgba(34, 158, 217, 0.06), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px calc(108px + env(safe-area-inset-bottom));
+    }
+
+    /* ================================
+       ШАПКА
+       ================================ */
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent-hover);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(17, 34, 38, 0.03);
+    }
+
+    .badge svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .title {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 5vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 560px;
+    }
+
+    /* ================================
+       СЕТКА (mobile-first)
+       ================================ */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ================================
+       КАРТОЧКИ
+       ================================ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card-hint {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ================================
+       1. ТИП УБОРКИ
+       ================================ */
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .type-option {
+      position: relative;
+      display: block;
+      cursor: pointer;
+    }
+
+    .type-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .type-option:hover .type-card {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .type-option:active .type-card {
+      transform: scale(0.99);
+    }
+
+    .type-input:focus-visible + .type-card {
+      outline: none;
+      box-shadow: 0 0 0 4px var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .type-input:checked + .type-card {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.1);
+    }
+
+    .type-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .type-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .type-input:checked + .type-card .type-icon {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .type-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .type-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .type-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .type-rate {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-hover);
+      background: rgba(13, 148, 136, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .type-input:checked + .type-card .type-rate {
+      background: rgba(13, 148, 136, 0.16);
+    }
+
+    .type-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.38;
+    }
+
+    /* ================================
+       2. ПЛОЩАДЬ КВАРТИРЫ
+       ================================ */
+    .area-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .area-input-wrap:focus-within {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    .area-number {
+      width: 60px;
+      padding: 0 2px 0 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: right;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .area-number::-webkit-outer-spin-button,
+    .area-number::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .area-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .slider-wrap {
+      --thumb-size: 26px;
+      padding: 12px 0 2px;
+    }
+
+    .range-slider {
+      --ratio: 0.230769;
+      --fill: calc(var(--thumb-size) / 2 + (100% - var(--thumb-size)) * var(--ratio));
+      display: block;
+      margin: 0;
+      padding: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--fill),
+        #dce7ea var(--fill),
+        #dce7ea 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-slider:focus-visible {
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: var(--thumb-size);
+      height: var(--thumb-size);
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.3);
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+    }
+
+    .range-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.12);
+      box-shadow: 0 0 0 7px var(--accent-glow);
+    }
+
+    .range-slider::-moz-range-thumb {
+      width: var(--thumb-size);
+      height: var(--thumb-size);
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.3);
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .slider-marks {
+      position: relative;
+      height: 18px;
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.2;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider-mark {
+      position: absolute;
+      top: 0;
+      left: calc(var(--thumb-size) / 2 + (100% - var(--thumb-size)) * var(--p));
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .slider-mark.is-start {
+      left: 0;
+      transform: none;
+    }
+
+    .slider-mark.is-end {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    /* ================================
+       3. САНУЗЛЫ (СТЕППЕР)
+       ================================ */
+    .bathroom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bathroom-info {
+      min-width: 0;
+    }
+
+    .bathroom-note {
+      margin: 4px 0 0 36px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .stepper-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(17, 34, 38, 0.08);
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .stepper-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .stepper-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .stepper-value {
+      min-width: 34px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* ================================
+       4. ДОП. УСЛУГИ
+       ================================ */
+    .extras-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .extra-option {
+      display: block;
+      cursor: pointer;
+    }
+
+    .extra-tile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 100%;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .extra-option:hover .extra-tile {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .extra-option:active .extra-tile {
+      transform: scale(0.99);
+    }
+
+    .extra-input:focus-visible + .extra-tile {
+      box-shadow: 0 0 0 4px var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .extra-input:checked + .extra-tile {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .extra-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .extra-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .extra-input:checked + .extra-tile .extra-icon {
+      background: rgba(13, 148, 136, 0.15);
+      color: var(--accent-hover);
+    }
+
+    .extra-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .extra-name {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .extra-price {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-hover);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .extra-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: transparent;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .extra-check svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .extra-input:checked + .extra-tile .extra-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ================================
+       ИТОГОВАЯ КАРТОЧКА
+       ================================ */
+    .summary-card {
+      position: relative;
+      scroll-margin-top: 20px;
+    }
+
+    .summary-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .summary-label {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .total-price {
+      margin: 0;
+      font-size: clamp(30px, 6vw, 36px);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.2s ease;
+    }
+
+    .total-price.is-updated {
+      color: var(--accent-hover);
+    }
+
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid #c5f0e8;
+      color: var(--accent-hover);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .time-pill svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .breakdown-title {
+      margin: 16px 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .breakdown-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .breakdown-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .breakdown-name {
+      color: var(--text);
+    }
+
+    .breakdown-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .breakdown-val {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-val.is-included {
+      color: var(--accent-hover);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    }
+
+    .btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    .btn-telegram {
+      background: var(--telegram);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(34, 158, 217, 0.25);
+    }
+
+    .btn-telegram:hover {
+      background: var(--telegram-hover);
+    }
+
+    .btn-copy {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .btn-copy:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-soft-border);
+      color: var(--accent-hover);
+    }
+
+    .btn-copy.is-copied {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .summary-footnote {
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ================================
+       ПОДВАЛ (демо-пометка)
+       ================================ */
+    .footer {
+      margin-top: 22px;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ================================
+       ФИКСИРОВАННАЯ НИЖНЯЯ ПЛАШКА (mobile)
+       ================================ */
+    .mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-bar);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .mobile-bar.is-hidden {
+      transform: translateY(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mobile-bar-meta {
+      min-width: 0;
+    }
+
+    .mobile-bar-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .mobile-bar-time {
+      color: var(--accent-hover);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mobile-bar-price {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mobile-bar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.26);
+    }
+
+    .mobile-bar-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mobile-bar-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ================================
+       УВЕДОМЛЕНИЕ «СКОПИРОВАНО!»
+       ================================ */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: #112226;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(17, 34, 38, 0.28);
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .toast.is-visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .toast svg {
+      width: 17px;
+      height: 17px;
+      color: #5eead4;
+    }
+
+    /* ================================
+       ПЛАНШЕТЫ (от 600px)
+       ================================ */
+    @media (min-width: 600px) {
+      .page {
+        padding: 28px 24px calc(108px + env(safe-area-inset-bottom));
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      .extras-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .type-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .type-card {
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .type-top {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* ================================
+       ДЕСКТОП (от 940px)
+       ================================ */
+    @media (min-width: 940px) {
+      .page {
+        padding: 40px 28px 36px;
+      }
+
+      .header {
+        margin-bottom: 28px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr) 390px;
+        gap: 24px;
+      }
+
+      .controls {
+        gap: 18px;
+      }
+
+      .summary-wrap {
+        position: sticky;
+        top: 24px;
+      }
+
+      .mobile-bar {
+        display: none;
+      }
+
+      .toast {
+        bottom: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+          <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+        </svg>
+        Онлайн-оценка уборки
+      </div>
+      <h1 class="title">Калькулятор стоимости уборки квартиры</h1>
+      <p class="subtitle">Рассчитайте примерную стоимость за 30 секунд</p>
+    </header>
+
+    <main class="layout">
+      <!-- Левая колонка: параметры -->
+      <div class="controls">
+        <!-- 1. Тип уборки -->
+        <section class="card" aria-labelledby="type-heading">
+          <div class="card-header">
+            <h2 class="step-title" id="type-heading">
+              <span class="step-num">1</span>
+              Тип уборки
+            </h2>
+          </div>
+          <fieldset>
+            <legend class="sr-only">Выберите тип уборки</legend>
+            <div class="type-grid" id="cleaning-types"></div>
+          </fieldset>
+        </section>
+
+        <!-- 2. Площадь квартиры -->
+        <section class="card" aria-labelledby="area-heading">
+          <div class="card-header">
+            <h2 class="step-title" id="area-heading">
+              <span class="step-num">2</span>
+              Площадь квартиры
+            </h2>
+            <label class="area-input-wrap" aria-label="Площадь квартиры в квадратных метрах">
+              <input
+                type="number"
+                id="area-number"
+                class="area-number"
+                min="20"
+                max="150"
+                step="1"
+                value="50"
+                inputmode="numeric"
+              >
+              <span class="area-unit">м²</span>
+            </label>
+          </div>
+          <div class="slider-wrap">
+            <input
+              type="range"
+              id="area-slider"
+              class="range-slider"
+              min="20"
+              max="150"
+              step="1"
+              value="50"
+              aria-label="Ползунок выбора площади квартиры"
+            >
+            <div class="slider-marks" id="slider-marks" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <!-- 3. Количество санузлов -->
+        <section class="card" aria-labelledby="bathrooms-heading">
+          <div class="bathroom-row">
+            <div class="bathroom-info">
+              <h2 class="step-title" id="bathrooms-heading">
+                <span class="step-num">3</span>
+                Количество санузлов
+              </h2>
+              <p class="bathroom-note" id="bathroom-note">1 санузел включён, каждый доп. +700 ₽</p>
+            </div>
+            <div class="stepper" role="group" aria-label="Выбор количества санузлов">
+              <button type="button" class="stepper-btn" id="bath-minus" aria-label="Уменьшить количество санузлов">−</button>
+              <span class="stepper-value" id="bath-value" aria-live="polite">1</span>
+              <button type="button" class="stepper-btn" id="bath-plus" aria-label="Увеличить количество санузлов">+</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Дополнительные услуги -->
+        <section class="card" aria-labelledby="extras-heading">
+          <div class="card-header">
+            <h2 class="step-title" id="extras-heading">
+              <span class="step-num">4</span>
+              Дополнительные услуги
+            </h2>
+            <p class="card-hint">По желанию</p>
+          </div>
+          <fieldset>
+            <legend class="sr-only">Выберите дополнительные услуги</legend>
+            <div class="extras-grid" id="extras-list"></div>
+          </fieldset>
+        </section>
+      </div>
+
+      <!-- Правая колонка: расчёт и действия -->
+      <aside class="summary-wrap" aria-label="Итоговый расчёт">
+        <section class="card summary-card" id="summary-card">
+          <div class="summary-head">
+            <div>
+              <p class="summary-label">Примерная стоимость</p>
+              <p class="total-price" id="total-price" aria-live="polite">3 750 ₽</p>
+            </div>
+            <div class="time-pill" aria-live="polite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+              <span id="total-time">~3 ч</span>
+            </div>
+          </div>
+
+          <h3 class="breakdown-title">Что вошло в расчёт</h3>
+          <ul class="breakdown-list" id="breakdown-list"></ul>
+
+          <div class="actions">
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-telegram"
+              id="telegram-btn"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.93 4.18a1.25 1.25 0 0 0-1.33-.2L2.9 10.97a1.15 1.15 0 0 0 .06 2.16l4.46 1.54 1.72 5.38a1.05 1.05 0 0 0 1.73.44l2.48-2.3 4.78 3.5a1.25 1.25 0 0 0 1.96-.76l2.42-15.43a1.25 1.25 0 0 0-.58-1.32zM9.2 14.1l9.1-5.6-7.35 6.84-.29 3.16-1.46-4.4z"/>
+              </svg>
+              Отправить заявку в Telegram
+            </a>
+
+            <button type="button" class="btn btn-copy" id="copy-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="copy-icon">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span id="copy-label">Скопировать расчёт</span>
+            </button>
+          </div>
+
+          <p class="summary-footnote">
+            Точная стоимость подтверждается после уточнения степени загрязнения и пожеланий.
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      Демо-версия калькулятора. Цены, цвета и контакты настраиваются под ваш бизнес.
+    </footer>
+  </div>
+
+  <!-- Фиксированная нижняя плашка для мобильных -->
+  <div class="mobile-bar" id="mobile-bar" aria-live="polite">
+    <div class="mobile-bar-meta">
+      <div class="mobile-bar-top">
+        <span>Итого</span>
+        <span>•</span>
+        <span class="mobile-bar-time" id="mobile-time">~3 ч</span>
+      </div>
+      <div class="mobile-bar-price" id="mobile-price">3 750 ₽</div>
+    </div>
+    <button type="button" class="mobile-bar-btn" id="mobile-scroll-btn">
+      К расчёту
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14"/>
+        <path d="M19 12l-7 7-7-7"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Уведомление -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 6L9 17l-5-5"/>
+    </svg>
+    <span>Скопировано!</span>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================
+         НАСТРОЙКИ КАЛЬКУЛЯТОРА (легко менять)
+         ========================================= */
+      const CONFIG = {
+        baseRatePerSqm: 75, // Базовая цена за 1 м² для поддерживающей уборки, ₽
+        minArea: 20,
+        maxArea: 150,
+        defaultArea: 50,
+        areaMarks: [20, 50, 85, 120, 150],
+        minBathrooms: 1,
+        maxBathrooms: 4,
+        extraBathroomPrice: 700, // Цена каждого доп. санузла, ₽
+        extraBathroomHours: 0.5, // Доп. время на санузел, ч
+        // Если задать username (без @), ссылка откроет чат с этим аккаунтом/ботом.
+        // Если оставить пустым — откроется стандартная ссылка t.me/share/url.
+        telegramUsername: '',
+        types: [
+          {
+            id: 'regular',
+            name: 'Поддерживающая',
+            description: 'Регулярное наведение чистоты: пыль, полы, кухня и санузел.',
+            coeff: 1.0,
+            baseHours: 1.5,
+            hoursPerSqm: 0.025,
+            icon: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/>'
+          },
+          {
+            id: 'deep',
+            name: 'Генеральная',
+            description: 'Глубокая уборка всех поверхностей, плинтусов, дверей и налёта.',
+            coeff: 1.6,
+            baseHours: 2.0,
+            hoursPerSqm: 0.055,
+            icon: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>'
+          },
+          {
+            id: 'renovation',
+            name: 'После ремонта',
+            description: 'Удаление строительной пыли, следов краски, клея и затирки.',
+            coeff: 2.2,
+            baseHours: 2.5,
+            hoursPerSqm: 0.075,
+            icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
+          }
+        ],
+        extras: [
+          {
+            id: 'windows',
+            name: 'Мытьё окон',
+            price: 1500,
+            hours: 1.0,
+            icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>'
+          },
+          {
+            id: 'fridge',
+            name: 'Внутри холодильника',
+            price: 700,
+            hours: 0.5,
+            icon: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 6v2M9 14v3"/>'
+          },
+          {
+            id: 'oven',
+            name: 'Внутри духовки',
+            price: 700,
+            hours: 0.5,
+            icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M11 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/>'
+          },
+          {
+            id: 'balcony',
+            name: 'Балкон/лоджия',
+            price: 1200,
+            hours: 0.75,
+            icon: '<path d="M4 10h16v10H4z"/><path d="M4 14h16M8 14v6M12 14v6M16 14v6"/><path d="M6 10V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5"/>'
+          },
+          {
+            id: 'ironing',
+            name: 'Глажка 1 час',
+            price: 800,
+            hours: 1.0,
+            icon: '<path d="M3 17h18l-2-7a4 4 0 0 0-3.9-3H9"/><path d="M3 17v2h18v-2"/><path d="M8 11h6"/>'
+          }
+        ]
+      };
+
+      /* =========================================
+         СОСТОЯНИЕ
+         ========================================= */
+      const state = {
+        typeId: CONFIG.types[0].id,
+        area: CONFIG.defaultArea,
+        bathrooms: 1,
+        selectedExtras: new Set()
+      };
+
+      /* =========================================
+         ЭЛЕМЕНТЫ DOM
+         ========================================= */
+      const typesContainer = document.getElementById('cleaning-types');
+      const extrasContainer = document.getElementById('extras-list');
+      const areaSlider = document.getElementById('area-slider');
+      const areaNumber = document.getElementById('area-number');
+      const sliderMarks = document.getElementById('slider-marks');
+      const bathMinus = document.getElementById('bath-minus');
+      const bathPlus = document.getElementById('bath-plus');
+      const bathValue = document.getElementById('bath-value');
+      const bathroomNote = document.getElementById('bathroom-note');
+      const totalPriceEl = document.getElementById('total-price');
+      const totalTimeEl = document.getElementById('total-time');
+      const breakdownList = document.getElementById('breakdown-list');
+      const copyBtn = document.getElementById('copy-btn');
+      const copyLabel = document.getElementById('copy-label');
+      const telegramBtn = document.getElementById('telegram-btn');
+      const mobileBar = document.getElementById('mobile-bar');
+      const mobilePriceEl = document.getElementById('mobile-price');
+      const mobileTimeEl = document.getElementById('mobile-time');
+      const mobileScrollBtn = document.getElementById('mobile-scroll-btn');
+      const summaryCard = document.getElementById('summary-card');
+      const toast = document.getElementById('toast');
+
+      const priceFormatter = new Intl.NumberFormat('ru-RU');
+      let toastTimer = null;
+      let copyBtnTimer = null;
+      let pulseTimer = null;
+      let lastOrderText = '';
+
+      /* =========================================
+         ФОРМАТИРОВАНИЕ
+         ========================================= */
+      function formatPrice(value) {
+        return `${priceFormatter.format(Math.round(value))} ₽`;
+      }
+
+      function formatHours(rawHours) {
+        const rounded = Math.max(1.5, Math.round(rawHours * 2) / 2);
+        const formatted = Number.isInteger(rounded)
+          ? String(rounded)
+          : String(rounded).replace('.', ',');
+        return `~${formatted} ч`;
+      }
+
+      function clampArea(value) {
+        const num = Number(value);
+        if (!Number.isFinite(num)) return CONFIG.defaultArea;
+        return Math.min(CONFIG.maxArea, Math.max(CONFIG.minArea, Math.round(num)));
+      }
+
+      function updateSliderProgress() {
+        const ratio = (state.area - CONFIG.minArea) / (CONFIG.maxArea - CONFIG.minArea);
+        areaSlider.style.setProperty('--ratio', String(ratio));
+      }
+
+      /* =========================================
+         РЕНДЕР ОПЦИЙ
+         ========================================= */
+      function renderSliderMarks() {
+        const marks = CONFIG.areaMarks
+          .filter((value, index, arr) =>
+            value >= CONFIG.minArea && value <= CONFIG.maxArea && arr.indexOf(value) === index
+          );
+
+        sliderMarks.innerHTML = marks.map((value, index) => {
+          const ratio = (value - CONFIG.minArea) / (CONFIG.maxArea - CONFIG.minArea);
+          const edgeClass = index === 0
+            ? ' is-start'
+            : index === marks.length - 1
+              ? ' is-end'
+              : '';
+          return `<span class="slider-mark${edgeClass}" style="--p: ${ratio};">${value} м²</span>`;
+        }).join('');
+      }
+
+      function renderCleaningTypes() {
+        typesContainer.innerHTML = CONFIG.types.map((type, idx) => {
+          const ratePerSqm = Math.round(CONFIG.baseRatePerSqm * type.coeff);
+          const checked = idx === 0 ? 'checked' : '';
+          return `
+            <label class="type-option">
+              <input class="type-input sr-only" type="radio" name="cleaningType" value="${type.id}" ${checked}>
+              <div class="type-card">
+                <span class="type-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    ${type.icon}
+                  </svg>
+                </span>
+                <div class="type-body">
+                  <div class="type-top">
+                    <span class="type-name">${type.name}</span>
+                    <span class="type-rate">${ratePerSqm} ₽/м²</span>
+                  </div>
+                  <div class="type-desc">${type.description}</div>
+                </div>
+              </div>
+            </label>
+          `;
+        }).join('');
+      }
+
+      function renderExtras() {
+        extrasContainer.innerHTML = CONFIG.extras.map((extra) => `
+          <label class="extra-option">
+            <input class="extra-input sr-only" type="checkbox" value="${extra.id}">
+            <div class="extra-tile">
+              <span class="extra-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  ${extra.icon}
+                </svg>
+              </span>
+              <span class="extra-text">
+                <span class="extra-name">${extra.name}</span>
+                <span class="extra-price">+${formatPrice(extra.price)}</span>
+              </span>
+              <span class="extra-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
+              </span>
+            </div>
+          </label>
+        `).join('');
+      }
+
+      /* =========================================
+         РАСЧЁТ И ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+         ========================================= */
+      function calculate() {
+        const type = CONFIG.types.find((t) => t.id === state.typeId) || CONFIG.types[0];
+        const ratePerSqm = Math.round(CONFIG.baseRatePerSqm * type.coeff);
+        const basePrice = ratePerSqm * state.area;
+
+        const extraBathrooms = Math.max(0, state.bathrooms - 1);
+        const bathroomsPrice = extraBathrooms * CONFIG.extraBathroomPrice;
+
+        const selectedExtrasList = CONFIG.extras.filter((extra) => state.selectedExtras.has(extra.id));
+        const extrasPrice = selectedExtrasList.reduce((sum, extra) => sum + extra.price, 0);
+
+        const totalPrice = basePrice + bathroomsPrice + extrasPrice;
+        const totalHours =
+          type.baseHours +
+          state.area * type.hoursPerSqm +
+          extraBathrooms * CONFIG.extraBathroomHours +
+          selectedExtrasList.reduce((sum, extra) => sum + extra.hours, 0);
+
+        return {
+          type,
+          ratePerSqm,
+          basePrice,
+          extraBathrooms,
+          bathroomsPrice,
+          selectedExtrasList,
+          totalPrice,
+          formattedPrice: formatPrice(totalPrice),
+          formattedTime: formatHours(totalHours)
+        };
+      }
+
+      function buildOrderText(calc) {
+        const extrasNames = calc.selectedExtrasList.length
+          ? calc.selectedExtrasList.map((e) => e.name).join(', ')
+          : 'нет';
+
+        return [
+          'Заявка на уборку квартиры',
+          '',
+          `Тип уборки: ${calc.type.name}`,
+          `Площадь: ${state.area} м²`,
+          `Количество санузлов: ${state.bathrooms}`,
+          `Доп. услуги: ${extrasNames}`,
+          '',
+          `Примерное время: ${calc.formattedTime}`,
+          `Итого: ${calc.formattedPrice}`
+        ].join('\n');
+      }
+
+      function buildTelegramUrl(text) {
+        const encodedText = encodeURIComponent(text);
+        if (CONFIG.telegramUsername) {
+          return `https://t.me/${encodeURIComponent(CONFIG.telegramUsername)}?text=${encodedText}`;
+        }
+        const shareUrl = window.location.protocol.startsWith('http')
+          ? window.location.href
+          : 'https://example.com';
+        return `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodedText}`;
+      }
+
+      function updateBreakdown(calc) {
+        const items = [];
+
+        items.push(`
+          <li class="breakdown-item">
+            <span class="breakdown-name">
+              ${calc.type.name} уборка
+              <span class="breakdown-sub">${state.area} м² × ${calc.ratePerSqm} ₽/м²</span>
+            </span>
+            <span class="breakdown-val">${formatPrice(calc.basePrice)}</span>
+          </li>
+        `);
+
+        if (calc.extraBathrooms === 0) {
+          items.push(`
+            <li class="breakdown-item">
+              <span class="breakdown-name">1 санузел</span>
+              <span class="breakdown-val is-included">включён</span>
+            </li>
+          `);
+        } else {
+          const bathWord = calc.extraBathrooms === 1 ? 'санузел' : 'санузла';
+          items.push(`
+            <li class="breakdown-item">
+              <span class="breakdown-name">
+                Доп. ${bathWord} (×${calc.extraBathrooms})
+                <span class="breakdown-sub">1 включён, +${formatPrice(CONFIG.extraBathroomPrice)} за каждый доп.</span>
+              </span>
+              <span class="breakdown-val">+${formatPrice(calc.bathroomsPrice)}</span>
+            </li>
+          `);
+        }
+
+        calc.selectedExtrasList.forEach((extra) => {
+          items.push(`
+            <li class="breakdown-item">
+              <span class="breakdown-name">${extra.name}</span>
+              <span class="breakdown-val">+${formatPrice(extra.price)}</span>
+            </li>
+          `);
+        });
+
+        breakdownList.innerHTML = items.join('');
+      }
+
+      function pulsePrice() {
+        totalPriceEl.classList.add('is-updated');
+        clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => {
+          totalPriceEl.classList.remove('is-updated');
+        }, 220);
+      }
+
+      function renderSummary(shouldPulse = false) {
+        const calc = calculate();
+
+        totalPriceEl.textContent = calc.formattedPrice;
+        totalTimeEl.textContent = calc.formattedTime;
+        mobilePriceEl.textContent = calc.formattedPrice;
+        mobileTimeEl.textContent = calc.formattedTime;
+
+        bathValue.textContent = String(state.bathrooms);
+        bathMinus.disabled = state.bathrooms <= CONFIG.minBathrooms;
+        bathPlus.disabled = state.bathrooms >= CONFIG.maxBathrooms;
+        bathroomNote.textContent = `1 санузел включён, каждый доп. +${formatPrice(CONFIG.extraBathroomPrice)}`;
+
+        updateBreakdown(calc);
+
+        lastOrderText = buildOrderText(calc);
+        telegramBtn.href = buildTelegramUrl(lastOrderText);
+
+        if (shouldPulse) {
+          pulsePrice();
+        }
+      }
+
+      /* =========================================
+         БУФЕР ОБМЕНА И УВЕДОМЛЕНИЕ
+         ========================================= */
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        document.body.removeChild(helper);
+      }
+
+      function showCopiedFeedback() {
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('is-visible');
+        }, 2100);
+
+        copyBtn.classList.add('is-copied');
+        copyLabel.textContent = 'Скопировано!';
+        clearTimeout(copyBtnTimer);
+        copyBtnTimer = setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          copyLabel.textContent = 'Скопировать расчёт';
+        }, 2100);
+      }
+
+      /* =========================================
+         ОБРАБОТЧИКИ СОБЫТИЙ
+         ========================================= */
+      function bindEvents() {
+        typesContainer.addEventListener('change', (event) => {
+          if (event.target.matches('.type-input')) {
+            state.typeId = event.target.value;
+            renderSummary(true);
+          }
+        });
+
+        areaSlider.addEventListener('input', () => {
+          state.area = clampArea(areaSlider.value);
+          areaNumber.value = String(state.area);
+          updateSliderProgress();
+          renderSummary(false);
+        });
+
+        areaNumber.addEventListener('input', () => {
+          if (areaNumber.value === '') return;
+          const clamped = clampArea(areaNumber.value);
+          state.area = clamped;
+          areaSlider.value = String(clamped);
+          updateSliderProgress();
+          renderSummary(false);
+        });
+
+        areaNumber.addEventListener('blur', () => {
+          state.area = clampArea(areaNumber.value);
+          areaNumber.value = String(state.area);
+          areaSlider.value = String(state.area);
+          updateSliderProgress();
+          renderSummary(false);
+        });
+
+        areaNumber.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            areaNumber.blur();
+          }
+        });
+
+        bathMinus.addEventListener('click', () => {
+          if (state.bathrooms > CONFIG.minBathrooms) {
+            state.bathrooms -= 1;
+            renderSummary(true);
+          }
+        });
+
+        bathPlus.addEventListener('click', () => {
+          if (state.bathrooms < CONFIG.maxBathrooms) {
+            state.bathrooms += 1;
+            renderSummary(true);
+          }
+        });
+
+        extrasContainer.addEventListener('change', (event) => {
+          if (event.target.matches('.extra-input')) {
+            const { value, checked } = event.target;
+            if (checked) {
+              state.selectedExtras.add(value);
+            } else {
+              state.selectedExtras.delete(value);
+            }
+            renderSummary(true);
+          }
+        });
+
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await copyText(lastOrderText);
+            showCopiedFeedback();
+          } catch (error) {
+            showCopiedFeedback();
+          }
+        });
+
+        mobileScrollBtn.addEventListener('click', () => {
+          summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // Прячем фиксированную плашку, когда карточка итога уже видна на экране
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                mobileBar.classList.toggle('is-hidden', entry.isIntersecting);
+              });
+            },
+            { threshold: 0.2 }
+          );
+          observer.observe(summaryCard);
+        }
+      }
+
+      /* =========================================
+         ИНИЦИАЛИЗАЦИЯ
+         ========================================= */
+      renderCleaningTypes();
+      renderExtras();
+      renderSliderMarks();
+      updateSliderProgress();
+      bindEvents();
+      renderSummary(false);
+    })();
+  </script>
+</body>
+</html>
